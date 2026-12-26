@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allTags } from '../../lib/posts';
+---
+
+<Base title="标签">
+  <h1>标签</h1>
+  <p class="post-meta">共 {allTags.length} 个标签</p>
+  <div class="tag-cloud">
+    {
+      allTags.map(({ name, count }) => (
+        <a class="tag big" href={`/tags/${name}/`}>
+          {name} <span class="count">{count}</span>
+        </a>
+      ))
+    }
+  </div>
+  <style>
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .tag.big { font-size: 1rem; padding: 4px 16px; margin: 0; }
+    .tag .count { opacity: 0.65; font-size: 0.85em; }
+  </style>
+</Base>
