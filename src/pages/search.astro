@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="搜索">
+  <h1>搜索</h1>
+  <div id="search"></div>
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      new PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        translations: {
+          placeholder: '搜索文章…',
+          clear_search: '清除',
+          load_more: '加载更多结果',
+          search_label: '搜索本站',
+          filters_label: '筛选',
+          zero_results: '没有找到「[SEARCH_TERM]」相关内容',
+          many_results: '找到 [COUNT] 条「[SEARCH_TERM]」相关内容',
+          one_result: '找到 [COUNT] 条「[SEARCH_TERM]」相关内容',
+          alt_search: '没有找到「[SEARCH_TERM]」，已显示「[DIFFERENT_TERM]」的结果',
+          search_suggestion: '没有找到「[SEARCH_TERM]」，试试这些关键词：',
+          searching: '正在搜索「[SEARCH_TERM]」…',
+        },
+      });
+    });
+  </script>
+  <style is:global>
+    :root {
+      --pagefind-ui-primary: var(--accent);
+      --pagefind-ui-text: var(--fg);
+      --pagefind-ui-background: var(--surface);
+      --pagefind-ui-border: var(--border);
+      --pagefind-ui-tag: var(--accent-soft);
+      --pagefind-ui-border-radius: 10px;
+      --pagefind-ui-font: inherit;
+    }
+  </style>
+</Base>
