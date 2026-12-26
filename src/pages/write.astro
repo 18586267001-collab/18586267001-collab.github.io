@@ -33,6 +33,7 @@ import Base from '../layouts/Base.astro';
     </div>
 
     <div class="actions">
+      <button type="button" id="btn-save">保存草稿（Ctrl+S）</button>
       <button type="button" id="btn-publish" class="primary">发布到 GitHub</button>
       <button type="button" id="btn-download">下载 .md 文件</button>
       <button type="button" id="btn-copy">复制全文</button>
@@ -254,16 +255,28 @@ import Base from '../layouts/Base.astro';
         .toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-+|-+$/g, '') || 'post';
     }
 
-    function saveDraft() {}
+    function saveDraft(manual) {
+      const data = {};
+      for (const id of fields) data[id] = $(id).value;
+      localStorage.setItem(KEY, JSON.stringify(data));
+      if (manual) {
+        const t = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        $('hint').textContent = `草稿已保存（${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}），下次打开写作页会自动恢复。`;
+      }
+    }
 
     function loadDraft() {
-      localStorage.removeItem(KEY);
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+        for (const id of fields) if (data[id]) $(id).value = data[id];
+        if (data['f-body']) $('hint').textContent = '已恢复上次保存的草稿。';
+      } catch (e) {}
       if (!$('f-date').value) $('f-date').value = new Date().toISOString().slice(0, 10);
     }
 
     function refresh() {
       $('preview').innerHTML = renderMarkdown($('f-body').value);
-      saveDraft();
     }
 
     function insertAtCursor(text, wrap) {
@@ -286,6 +299,14 @@ import Base from '../layouts/Base.astro';
     $('btn-link').addEventListener('click', () => insertAtCursor('[链接文字](https://)'));
     $('btn-image').addEventListener('click', () => insertAtCursor('![图片说明](/images/)'));
     $('btn-codeblock').addEventListener('click', () => insertAtCursor('\n```java\n// 代码\n```\n'));
+
+    $('btn-save').addEventListener('click', () => saveDraft(true));
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveDraft(true);
+      }
+    });
 
     $('btn-publish').addEventListener('click', () => {
       if (!$('f-title').value.trim() || !$('f-body').value.trim()) {
