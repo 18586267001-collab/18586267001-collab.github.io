@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { posts, formatDate } from '../lib/posts';
+
+const byYear = posts.reduce<Record<string, typeof posts>>((acc, p) => {
+  const year = String(new Date(p.date).getFullYear());
+  (acc[year] ??= []).push(p);
+  return acc;
+}, {});
+const years = Object.keys(byYear).sort((a, b) => +b - +a);
+---
+
+<Base title="归档">
+  <h1>归档</h1>
+  <p class="post-meta">共 {posts.length} 篇文章</p>
+  {
+    years.map((year) => (
+      <section>
+        <h2>{year}</h2>
+        <ul class="archive-list">
+          {byYear[year].map((post) => (
+            <li>
+              <span class="date">{formatDate(post.date)}</span>
+              <a href={post.url}>{post.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <style>
+    .archive-list { list-style: none; padding: 0; }
+    .archive-list li {
+      display: flex;
+      gap: 18px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      align-items: baseline;
+    }
+    .archive-list .date {
+      color: var(--muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      min-width: 128px;
+    }
+    .archive-list a { color: var(--fg); text-decoration: none; }
+    .archive-list a:hover { color: var(--accent); }
+  </style>
+</Base>
