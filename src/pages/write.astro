@@ -1,0 +1,280 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="写文章">
+  <h1>写新文章</h1>
+  <p class="post-meta">Markdown 编辑器：左边写，右边实时预览。写完点「发布到 GitHub」，在打开的页面确认提交即可，草稿会自动保存在浏览器里。</p>
+
+  <div class="card editor-card">
+    <div class="form-grid">
+      <label>标题<input id="f-title" type="text" placeholder="文章标题" /></label>
+      <label>文件名（网址）<input id="f-slug" type="text" placeholder="my-post" /></label>
+      <label>日期<input id="f-date" type="date" /></label>
+      <label>标签（逗号分隔）<input id="f-tags" type="text" placeholder="Java, 学习笔记" /></label>
+      <label class="wide">摘要<input id="f-desc" type="text" placeholder="一句话摘要，显示在首页卡片上" /></label>
+    </div>
+
+    <div class="toolbar">
+      <button type="button" data-insert="## ">小标题</button>
+      <button type="button" data-wrap="**">加粗</button>
+      <button type="button" data-wrap="*">斜体</button>
+      <button type="button" data-wrap="`">代码</button>
+      <button type="button" data-insert="- ">列表</button>
+      <button type="button" data-insert="> ">引用</button>
+      <button type="button" id="btn-link">链接</button>
+      <button type="button" id="btn-image">图片</button>
+      <button type="button" id="btn-codeblock">代码块</button>
+    </div>
+
+    <div class="panes">
+      <textarea id="f-body" placeholder="正文用 Markdown 写…&#10;&#10;## 小标题&#10;&#10;段落文字，**加粗**这样写。"></textarea>
+      <div id="preview" class="preview"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="btn-publish" class="primary">发布到 GitHub</button>
+      <button type="button" id="btn-download">下载 .md 文件</button>
+      <button type="button" id="btn-copy">复制全文</button>
+      <button type="button" id="btn-clear">清空草稿</button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <style>
+    .editor-card { padding: 24px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .form-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .form-grid .wide { grid-column: 1 / -1; }
+    input[type='text'], input[type='date'], textarea {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.95rem;
+    }
+    input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .toolbar button, .actions button {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--fg);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+    .toolbar button:hover, .actions button:hover { border-color: var(--accent); color: var(--accent); }
+    .panes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    textarea {
+      min-height: 420px;
+      resize: vertical;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      line-height: 1.7;
+    }
+    .preview {
+      min-height: 420px;
+      padding: 4px 18px;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      overflow-wrap: break-word;
+    }
+    .preview:empty::before {
+      content: '预览区';
+      color: var(--muted);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .actions .primary {
+      background: linear-gradient(135deg, #7a1218, #d92d20);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      padding: 8px 22px;
+    }
+    .actions .primary:hover { color: #fff; opacity: 0.92; }
+    .hint { color: var(--muted); font-size: 0.88rem; min-height: 1.4em; }
+    @media (max-width: 700px) {
+      .form-grid, .panes { grid-template-columns: 1fr; }
+      textarea, .preview { min-height: 260px; }
+    }
+  </style>
+
+  <script is:inline>
+    const $ = (id) => document.getElementById(id);
+    const fields = ['f-title', 'f-slug', 'f-date', 'f-tags', 'f-desc', 'f-body'];
+    const KEY = 'cheng-blog-draft';
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderMarkdown(md) {
+      const blocks = [];
+      let text = md.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        blocks.push('<pre><code>' + escapeHtml(code.replace(/\n$/, '')) + '</code></pre>');
+        return '\u0000' + (blocks.length - 1) + '\u0000';
+      });
+      text = escapeHtml(text);
+      const inline = (s) =>
+        s
+          .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2">')
+          .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+          .replace(/`([^`]+)`/g, '<code>$1</code>');
+      const lines = text.split('\n');
+      const html = [];
+      let list = null;
+      const closeList = () => { if (list) { html.push('</' + list + '>'); list = null; } };
+      for (const line of lines) {
+        const ph = line.trim().match(/^\u0000(\d+)\u0000$/);
+        if (ph) { closeList(); html.push(blocks[+ph[1]]); continue; }
+        const h = line.match(/^(#{1,4})\s+(.*)$/);
+        if (h) { closeList(); const n = h[1].length; html.push(`<h${n}>${inline(h[2])}</h${n}>`); continue; }
+        if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { closeList(); html.push('<hr>'); continue; }
+        const q = line.match(/^>\s?(.*)$/);
+        if (q) { closeList(); html.push(`<blockquote>${inline(q[1])}</blockquote>`); continue; }
+        const ul = line.match(/^\s*[-*]\s+(.*)$/);
+        const ol = line.match(/^\s*\d+\.\s+(.*)$/);
+        if (ul || ol) {
+          const type = ul ? 'ul' : 'ol';
+          if (list !== type) { closeList(); html.push('<' + type + '>'); list = type; }
+          html.push(`<li>${inline((ul || ol)[1])}</li>`);
+          continue;
+        }
+        closeList();
+        if (line.trim()) html.push(`<p>${inline(line)}</p>`);
+      }
+      closeList();
+      return html.join('\n');
+    }
+
+    function slugify(title) {
+      const ascii = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      if (ascii) return ascii;
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `post-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    }
+
+    function buildFile() {
+      const title = $('f-title').value.trim() || '未命名文章';
+      const date = $('f-date').value || new Date().toISOString().slice(0, 10);
+      const desc = $('f-desc').value.trim();
+      const tags = $('f-tags').value.split(/[,，]/).map((t) => t.trim()).filter(Boolean);
+      const body = $('f-body').value.trim();
+      const fm = [
+        '---',
+        'layout: ../../layouts/Post.astro',
+        `title: ${title}`,
+        `date: ${date}`,
+        desc ? `description: ${desc}` : null,
+        tags.length ? `tags: [${tags.join(', ')}]` : null,
+        '---',
+        '',
+      ].filter((l) => l !== null).join('\n');
+      return fm + body + '\n';
+    }
+
+    function currentSlug() {
+      return ($('f-slug').value.trim() || slugify($('f-title').value.trim()))
+        .toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-+|-+$/g, '') || 'post';
+    }
+
+    function saveDraft() {
+      const data = {};
+      for (const id of fields) data[id] = $(id).value;
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    function loadDraft() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+        for (const id of fields) if (data[id]) $(id).value = data[id];
+      } catch (e) {}
+      if (!$('f-date').value) $('f-date').value = new Date().toISOString().slice(0, 10);
+    }
+
+    function refresh() {
+      $('preview').innerHTML = renderMarkdown($('f-body').value);
+      saveDraft();
+    }
+
+    function insertAtCursor(text, wrap) {
+      const ta = $('f-body');
+      const start = ta.selectionStart, end = ta.selectionEnd;
+      const selected = ta.value.slice(start, end);
+      if (wrap) {
+        ta.setRangeText(wrap + (selected || '文字') + wrap, start, end, 'end');
+      } else {
+        ta.setRangeText(text + selected, start, end, 'end');
+      }
+      ta.focus();
+      refresh();
+    }
+
+    document.querySelectorAll('[data-insert]').forEach((b) =>
+      b.addEventListener('click', () => insertAtCursor(b.dataset.insert)));
+    document.querySelectorAll('[data-wrap]').forEach((b) =>
+      b.addEventListener('click', () => insertAtCursor('', b.dataset.wrap)));
+    $('btn-link').addEventListener('click', () => insertAtCursor('[链接文字](https://)'));
+    $('btn-image').addEventListener('click', () => insertAtCursor('![图片说明](/images/)'));
+    $('btn-codeblock').addEventListener('click', () => insertAtCursor('\n```java\n// 代码\n```\n'));
+
+    $('btn-publish').addEventListener('click', () => {
+      if (!$('f-title').value.trim() || !$('f-body').value.trim()) {
+        $('hint').textContent = '先填标题和正文再发布。';
+        return;
+      }
+      const url = 'https://github.com/18586267001-collab/18586267001-collab.github.io/new/main/src/pages/posts'
+        + '?filename=' + encodeURIComponent(currentSlug() + '.md')
+        + '&value=' + encodeURIComponent(buildFile());
+      window.open(url, '_blank');
+      $('hint').textContent = '已打开 GitHub 新建文件页，内容都填好了，点 Commit changes 提交，一两分钟后文章上线。';
+    });
+
+    $('btn-download').addEventListener('click', () => {
+      const blob = new Blob([buildFile()], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = currentSlug() + '.md';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $('btn-copy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(buildFile());
+      $('hint').textContent = '全文已复制（含标题、标签等头部信息）。';
+    });
+
+    $('btn-clear').addEventListener('click', () => {
+      if (!confirm('清空当前草稿？')) return;
+      for (const id of fields) $(id).value = '';
+      $('f-date').value = new Date().toISOString().slice(0, 10);
+      localStorage.removeItem(KEY);
+      refresh();
+    });
+
+    for (const id of fields) $(id).addEventListener('input', refresh);
+    loadDraft();
+    refresh();
+  </script>
+</Base>
