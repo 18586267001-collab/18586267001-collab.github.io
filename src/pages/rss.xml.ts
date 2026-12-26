@@ -26,7 +26,7 @@ export function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>城的技术账本</title>
+    <title>DailyLife-C</title>
     <link>${SITE}</link>
     <description>Java 学习、桌面工具与折腾记录</description>
     <language>zh-CN</language>
