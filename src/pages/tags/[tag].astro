@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { posts, allTags, formatDate } from '../../lib/posts';
+
+export function getStaticPaths() {
+  return allTags.map(({ name }) => ({ params: { tag: name } }));
+}
+
+const { tag } = Astro.params;
+const tagged = posts.filter((p) => p.tags.includes(tag!));
+---
+
+<Base title={`标签：${tag}`}>
+  <h1>标签：{tag}</h1>
+  <p class="post-meta">共 {tagged.length} 篇文章</p>
+  {
+    tagged.map((post) => (
+      <a class="card post-card" href={post.url}>
+        <p class="post-title">{post.title}</p>
+        <div class="post-meta">{formatDate(post.date)}</div>
+        {post.description && <p class="post-desc">{post.description}</p>}
+      </a>
+    ))
+  }
+</Base>
