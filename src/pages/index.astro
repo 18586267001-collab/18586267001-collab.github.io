@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+
+const modules = import.meta.glob('./posts/*.md', { eager: true }) as Record<
+  string,
+  { frontmatter: any; url: string }
+>;
+const posts = Object.values(modules)
+  .map((m) => ({ ...m.frontmatter, url: m.url }))
+  .sort((a, b) => +new Date(b.date) - +new Date(a.date));
+---
+
+<Base title="首页">
+  <p class="intro">
+    你好，我是城，计算机科学与技术大二在读。这里记录 Java 学习、桌面工具开发和各种折腾的账本。
+  </p>
+  <ul class="post-list">
+    {
+      posts.map((post) => (
+        <li>
+          <a class="post-title" href={post.url}>
+            {post.title}
+          </a>
+          <div class="post-meta">
+            {new Date(post.date).toLocaleDateString('zh-CN')}
+            {post.tags?.map((tag: string) => (
+              <span class="tag">{tag}</span>
+            ))}
+          </div>
+          {post.description && <p class="post-desc">{post.description}</p>}
+        </li>
+      ))
+    }
+  </ul>
+  <style>
+    .intro { color: var(--muted); margin-bottom: 2rem; }
+    .post-list { list-style: none; padding: 0; margin: 0; }
+    .post-list li {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--fg);
+      text-decoration: none;
+    }
+    .post-title:hover { color: var(--accent); }
+    .post-desc { margin: 6px 0 0; color: var(--muted); }
+  </style>
+</Base>
