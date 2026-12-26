@@ -3,7 +3,7 @@ interface Props {
   title: string;
   description?: string;
 }
-const { title, description = '城的技术账本：Java 学习、桌面工具与折腾记录' } = Astro.props;
+const { title, description = 'DailyLife-C：Java 学习、桌面工具与折腾记录' } = Astro.props;
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
 const nav = [
@@ -22,15 +22,15 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title="城的技术账本" href="/rss.xml" />
-    <title>{title} · 城的技术账本</title>
+    <link rel="alternate" type="application/rss+xml" title="DailyLife-C" href="/rss.xml" />
+    <title>{title} · DailyLife-C</title>
   </head>
   <body>
     <header>
       <div class="header-inner">
         <a class="site-title" href="/">
-          <span class="logo">城</span>
-          <span>城的技术账本</span>
+          <span class="logo">D</span>
+          <span>DailyLife-C</span>
         </a>
         <nav>
           {
