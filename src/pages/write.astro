@@ -37,6 +37,7 @@ import Base from '../layouts/Base.astro';
       <button type="button" id="btn-download">下载 .md 文件</button>
       <button type="button" id="btn-copy">复制全文</button>
       <button type="button" id="btn-clear">清空草稿</button>
+      <a class="home-link" href="/">返回主页</a>
     </div>
     <p class="hint" id="hint"></p>
   </div>
@@ -110,6 +111,7 @@ import Base from '../layouts/Base.astro';
       padding: 8px 22px;
     }
     .actions .primary:hover { color: #fff; opacity: 0.92; }
+    .home-link { align-self: center; font-size: 0.92rem; }
     .hint { color: var(--muted); font-size: 0.88rem; min-height: 1.4em; }
     @media (max-width: 700px) {
       .form-grid, .panes { grid-template-columns: 1fr; }
@@ -248,7 +250,8 @@ import Base from '../layouts/Base.astro';
         + '?filename=' + encodeURIComponent(currentSlug() + '.md')
         + '&value=' + encodeURIComponent(buildFile());
       window.open(url, '_blank');
-      $('hint').textContent = '已打开 GitHub 新建文件页，内容都填好了，点 Commit changes 提交，一两分钟后文章上线。';
+      $('hint').textContent = '已打开 GitHub 新建文件页，内容都填好了，点 Commit changes 提交，一两分钟后文章上线。正在返回主页…';
+      setTimeout(() => { window.location.href = '/'; }, 1500);
     });
 
     $('btn-download').addEventListener('click', () => {
