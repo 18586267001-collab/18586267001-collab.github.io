@@ -5,6 +5,14 @@ interface Props {
 }
 const { title, description = '城的技术账本：Java 学习、桌面工具与折腾记录' } = Astro.props;
 const year = new Date().getFullYear();
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: '首页' },
+  { href: '/archive/', label: '归档' },
+  { href: '/tags/', label: '标签' },
+  { href: '/links/', label: '友链' },
+  { href: '/about/', label: '关于' },
+];
 ---
 
 <!doctype html>
@@ -14,47 +22,63 @@ const year = new Date().getFullYear();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="城的技术账本" href="/rss.xml" />
     <title>{title} · 城的技术账本</title>
   </head>
   <body>
     <header>
-      <a class="site-title" href="/">城的技术账本</a>
-      <nav>
-        <a href="/">首页</a>
-        <a href="/about/">关于</a>
-        <a href="https://github.com/18586267001-collab" target="_blank" rel="noopener">GitHub</a>
-      </nav>
+      <div class="header-inner">
+        <a class="site-title" href="/">
+          <span class="logo">城</span>
+          <span>城的技术账本</span>
+        </a>
+        <nav>
+          {
+            nav.map((item) => (
+              <a href={item.href} class={path === item.href ? 'active' : ''}>
+                {item.label}
+              </a>
+            ))
+          }
+          <a href="/search/" class="search-link" aria-label="搜索">搜索</a>
+          <a href="https://github.com/18586267001-collab" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
     </header>
     <main>
       <slot />
     </main>
     <footer>
-      <p>© {year} 城 · 用 Astro 构建，托管于 GitHub Pages</p>
+      <p>© {year} 城 · 用 Astro 构建，托管于 GitHub Pages · <a href="/rss.xml">RSS 订阅</a></p>
     </footer>
     <style is:global>
       :root {
-        --bg: #fdfdfc;
+        --bg: #f7f8fa;
+        --surface: #ffffff;
         --fg: #1f2328;
         --muted: #656d76;
         --accent: #0969da;
+        --accent-soft: #ddf0ff;
         --border: #e3e6e8;
         --code-bg: #f3f4f6;
+        --shadow: 0 1px 3px rgba(31, 35, 40, 0.06), 0 8px 24px rgba(31, 35, 40, 0.05);
       }
       @media (prefers-color-scheme: dark) {
         :root {
           --bg: #0d1117;
+          --surface: #151b23;
           --fg: #e6edf3;
           --muted: #8b949e;
           --accent: #58a6ff;
+          --accent-soft: #12283f;
           --border: #262c36;
           --code-bg: #161b22;
+          --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
         }
       }
       * { box-sizing: border-box; }
       body {
-        margin: 0 auto;
-        max-width: 720px;
-        padding: 0 20px;
+        margin: 0;
         background: var(--bg);
         color: var(--fg);
         font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -62,33 +86,67 @@ const year = new Date().getFullYear();
         font-size: 16px;
       }
       header {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        padding: 28px 0 18px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--bg) 82%, transparent);
+        backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--border);
       }
+      .header-inner {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
       .site-title {
-        font-size: 1.35rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.15rem;
         font-weight: 700;
         color: var(--fg);
         text-decoration: none;
       }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #0969da, #54aeff);
+        color: #fff;
+        font-size: 1rem;
+      }
       nav a {
-        margin-left: 18px;
+        margin-left: 16px;
         color: var(--muted);
         text-decoration: none;
+        font-size: 0.95rem;
       }
-      nav a:hover { color: var(--accent); }
-      main { padding: 28px 0 48px; }
+      nav a:hover, nav a.active { color: var(--accent); }
+      nav a.active { font-weight: 600; }
+      main {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 36px 20px 56px;
+      }
       footer {
-        padding: 20px 0 36px;
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 22px 20px 40px;
         border-top: 1px solid var(--border);
         color: var(--muted);
         font-size: 0.875rem;
+        text-align: center;
       }
       a { color: var(--accent); }
-      h1 { font-size: 1.8rem; line-height: 1.35; }
+      h1 { font-size: 1.85rem; line-height: 1.35; }
       h2 { font-size: 1.35rem; margin-top: 1.8em; }
       h3 { font-size: 1.1rem; margin-top: 1.5em; }
       img { max-width: 100%; border-radius: 8px; }
@@ -116,12 +174,39 @@ const year = new Date().getFullYear();
       .tag {
         display: inline-block;
         margin-right: 8px;
-        padding: 0 8px;
-        border: 1px solid var(--border);
+        padding: 0 10px;
         border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
         font-size: 0.8rem;
-        color: var(--muted);
+        text-decoration: none;
+        line-height: 1.9;
       }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 22px 26px;
+      }
+      .post-card {
+        display: block;
+        margin-bottom: 18px;
+        text-decoration: none;
+        color: var(--fg);
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+      .post-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+      }
+      .post-card .post-title {
+        font-size: 1.25rem;
+        font-weight: 650;
+        margin: 0 0 6px;
+      }
+      .post-card:hover .post-title { color: var(--accent); }
+      .post-desc { margin: 8px 0 0; color: var(--muted); }
     </style>
   </body>
 </html>
