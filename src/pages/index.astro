@@ -1,51 +1,53 @@
 ---
 import Base from '../layouts/Base.astro';
-
-const modules = import.meta.glob('./posts/*.md', { eager: true }) as Record<
-  string,
-  { frontmatter: any; url: string }
->;
-const posts = Object.values(modules)
-  .map((m) => ({ ...m.frontmatter, url: m.url }))
-  .sort((a, b) => +new Date(b.date) - +new Date(a.date));
+import { posts, allTags, formatDate } from '../lib/posts';
 ---
 
 <Base title="首页">
-  <p class="intro">
-    你好，我是城，计算机科学与技术大二在读。这里记录 Java 学习、桌面工具开发和各种折腾的账本。
-  </p>
-  <ul class="post-list">
-    {
-      posts.map((post) => (
-        <li>
-          <a class="post-title" href={post.url}>
-            {post.title}
-          </a>
-          <div class="post-meta">
-            {new Date(post.date).toLocaleDateString('zh-CN')}
-            {post.tags?.map((tag: string) => (
-              <span class="tag">{tag}</span>
-            ))}
-          </div>
-          {post.description && <p class="post-desc">{post.description}</p>}
-        </li>
-      ))
-    }
-  </ul>
+  <section class="hero card">
+    <h1>你好，我是城 👋</h1>
+    <p>
+      计算机科学与技术大二在读。这里是我的技术账本：Java 学习、桌面工具开发，
+      以及各种折腾的复盘。学到的写下来，踩过的坑记下来。
+    </p>
+    <div class="stats">
+      <span><strong>{posts.length}</strong> 篇文章</span>
+      <span><strong>{allTags.length}</strong> 个标签</span>
+      <span>始于 <strong>2026</strong></span>
+    </div>
+  </section>
+
+  <h2 class="section-title">最新文章</h2>
+  {
+    posts.map((post) => (
+      <a class="card post-card" href={post.url}>
+        <p class="post-title">{post.title}</p>
+        <div class="post-meta">
+          {formatDate(post.date)}
+          {post.tags.map((tag) => (
+            <span class="tag">{tag}</span>
+          ))}
+        </div>
+        {post.description && <p class="post-desc">{post.description}</p>}
+      </a>
+    ))
+  }
+
   <style>
-    .intro { color: var(--muted); margin-bottom: 2rem; }
-    .post-list { list-style: none; padding: 0; margin: 0; }
-    .post-list li {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
+    .hero {
+      background: linear-gradient(135deg, var(--surface), var(--accent-soft));
+      margin-bottom: 32px;
     }
-    .post-title {
-      font-size: 1.2rem;
-      font-weight: 600;
-      color: var(--fg);
-      text-decoration: none;
+    .hero h1 { margin: 0 0 10px; font-size: 1.6rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .stats {
+      display: flex;
+      gap: 28px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
     }
-    .post-title:hover { color: var(--accent); }
-    .post-desc { margin: 6px 0 0; color: var(--muted); }
+    .stats strong { color: var(--fg); font-size: 1.15rem; }
+    .section-title { margin: 0 0 18px; font-size: 1.25rem; }
   </style>
 </Base>
