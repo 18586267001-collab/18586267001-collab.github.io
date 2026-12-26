@@ -42,8 +42,61 @@ import Base from '../layouts/Base.astro';
     <p class="hint" id="hint"></p>
   </div>
 
+
+  <details class="card tutorial" open>
+    <summary>Markdown 写作教程（点这里展开 / 收起）</summary>
+    <p class="post-meta">Markdown 就是用符号排版：左边是你在编辑框里打的字，右边是发布后的样子。写的时候右边预览区会实时显示效果，边写边看就行。</p>
+    <table>
+      <thead><tr><th>这样写</th><th>效果</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code># 大标题</code></td><td><span class="demo-h1">大标题</span></td><td>一个 # 是最大标题，文章里一般不用（标题已单独填）</td></tr>
+        <tr><td><code>## 小标题</code></td><td><span class="demo-h2">小标题</span></td><td>两个 # 是小标题，最常用，分段就靠它</td></tr>
+        <tr><td><code>### 更小标题</code></td><td><span class="demo-h3">更小标题</span></td><td># 越多标题越小，最多六个</td></tr>
+        <tr><td><code>**加粗**</code></td><td><strong>加粗</strong></td><td>两个星号包住</td></tr>
+        <tr><td><code>*斜体*</code></td><td><em>斜体</em></td><td>一个星号包住</td></tr>
+        <tr><td><code>~~删除线~~</code></td><td><del>删除线</del></td><td>两个波浪号包住</td></tr>
+        <tr><td><code>- 第一项</code><br><code>- 第二项</code></td><td>• 第一项<br>• 第二项</td><td>减号加空格是无序列表</td></tr>
+        <tr><td><code>1. 第一步</code><br><code>2. 第二步</code></td><td>1. 第一步<br>2. 第二步</td><td>数字加点是顺序列表</td></tr>
+        <tr><td><code>[链接文字](https://example.com)</code></td><td><a href="https://example.com" target="_blank" rel="noopener">链接文字</a></td><td>方括号写文字，圆括号写网址</td></tr>
+        <tr><td><code>![图片说明](/images/图.jpg)</code></td><td>显示图片</td><td>比链接多一个感叹号；图片先传到仓库 public/images 文件夹</td></tr>
+        <tr><td><code>`代码`</code></td><td><code>代码</code></td><td>反引号包住，行内小代码用</td></tr>
+        <tr><td><code>```java</code><br><code>代码多行</code><br><code>```</code></td><td>代码块（带高亮）</td><td>三个反引号开头结尾，后面写语言名</td></tr>
+        <tr><td><code>&gt; 引用一句话</code></td><td><blockquote class="demo-quote">引用一句话</blockquote></td><td>大于号加空格</td></tr>
+        <tr><td><code>---</code></td><td><hr class="demo-hr"></td><td>三个减号单独一行是分隔线</td></tr>
+        <tr><td>空一行</td><td>新段落</td><td>段落之间空一行，只按一次回车不分段</td></tr>
+      </tbody>
+    </table>
+    <p class="post-meta">小窍门：工具栏按钮就是帮你打这些符号的，选中文字再点「加粗」会自动包好。记不住没关系，常用就三样：## 小标题、**加粗**、- 列表。</p>
+  </details>
+
   <style>
     .editor-card { padding: 24px; }
+    .tutorial { margin-top: 22px; }
+    .tutorial summary {
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 1.05rem;
+      padding: 4px 0;
+    }
+    .tutorial table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.92rem;
+    }
+    .tutorial th, .tutorial td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .tutorial th { color: var(--muted); font-weight: 600; }
+    .demo-h1 { font-size: 1.5rem; font-weight: 700; }
+    .demo-h2 { font-size: 1.25rem; font-weight: 700; }
+    .demo-h3 { font-size: 1.05rem; font-weight: 700; }
+    .demo-quote { margin: 0; }
+    .demo-hr { border: none; border-top: 1px solid var(--muted); margin: 8px 0; }
+
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
