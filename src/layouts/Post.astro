@@ -1,20 +1,24 @@
 ---
 import Base from './Base.astro';
+import { formatDate } from '../lib/posts';
 const { frontmatter } = Astro.props;
-const date = new Date(frontmatter.date).toLocaleDateString('zh-CN', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description}>
-  <article>
-    <h1>{frontmatter.title}</h1>
+  <article class="card">
+    <h1 data-pagefind-meta="title">{frontmatter.title}</h1>
     <p class="post-meta">
-      {date}
-      {frontmatter.tags?.map((tag: string) => <span class="tag">{tag}</span>)}
+      {formatDate(frontmatter.date)}
+      {
+        frontmatter.tags?.map((tag: string) => (
+          <a class="tag" href={`/tags/${tag}/`}>
+            {tag}
+          </a>
+        ))
+      }
     </p>
-    <slot />
+    <div data-pagefind-body>
+      <slot />
+    </div>
   </article>
 </Base>
