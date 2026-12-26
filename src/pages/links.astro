@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+
+const links = [
+  {
+    name: 'AndyYan · 网络与自托管实践',
+    url: 'https://www.andy-y.cn',
+    desc: '这个博客的灵感来源，网络实验与自托管的技术账本',
+  },
+  {
+    name: 'GitHub',
+    url: 'https://github.com/18586267001-collab',
+    desc: '我的代码仓库',
+  },
+];
+---
+
+<Base title="友链">
+  <h1>友链</h1>
+  <p class="post-meta">朋友们的站点，和值得常去看看的地方。</p>
+  {
+    links.map((link) => (
+      <a class="card post-card" href={link.url} target="_blank" rel="noopener">
+        <p class="post-title">{link.name}</p>
+        <p class="post-desc">{link.desc}</p>
+      </a>
+    ))
+  }
+</Base>
