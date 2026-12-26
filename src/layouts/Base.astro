@@ -54,36 +54,46 @@ const nav = [
     <style is:global>
       :root {
         --bg: #f7f8fa;
-        --surface: #ffffff;
+        --surface: rgba(255, 255, 255, 0.86);
         --fg: #1f2328;
-        --muted: #656d76;
-        --accent: #0969da;
-        --accent-soft: #ddf0ff;
-        --border: #e3e6e8;
-        --code-bg: #f3f4f6;
+        --muted: #4d565f;
+        --accent: #b4232a;
+        --accent-soft: rgba(180, 35, 42, 0.1);
+        --border: rgba(31, 35, 40, 0.14);
+        --code-bg: rgba(243, 244, 246, 0.9);
+        --overlay: rgba(247, 248, 250, 0.76);
         --shadow: 0 1px 3px rgba(31, 35, 40, 0.06), 0 8px 24px rgba(31, 35, 40, 0.05);
       }
       @media (prefers-color-scheme: dark) {
         :root {
           --bg: #0d1117;
-          --surface: #151b23;
+          --surface: rgba(21, 27, 35, 0.84);
           --fg: #e6edf3;
-          --muted: #8b949e;
-          --accent: #58a6ff;
-          --accent-soft: #12283f;
-          --border: #262c36;
-          --code-bg: #161b22;
+          --muted: #a7b1bb;
+          --accent: #ff6b72;
+          --accent-soft: rgba(255, 107, 114, 0.14);
+          --border: rgba(230, 237, 243, 0.16);
+          --code-bg: rgba(22, 27, 34, 0.9);
+          --overlay: rgba(10, 12, 16, 0.8);
           --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
         }
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        background: var(--bg);
+        background: var(--bg) url('/bg.jpg') center top / cover no-repeat fixed;
+        min-height: 100vh;
         color: var(--fg);
         font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
         line-height: 1.75;
         font-size: 16px;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: var(--overlay);
+        z-index: -1;
       }
       header {
         position: sticky;
@@ -119,7 +129,7 @@ const nav = [
         width: 32px;
         height: 32px;
         border-radius: 9px;
-        background: linear-gradient(135deg, #0969da, #54aeff);
+        background: linear-gradient(135deg, #7a1218, #d92d20);
         color: #fff;
         font-size: 1rem;
       }
@@ -187,6 +197,7 @@ const nav = [
         border: 1px solid var(--border);
         border-radius: 14px;
         box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
         padding: 22px 26px;
       }
       .post-card {
