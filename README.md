@@ -1,4 +1,4 @@
-# 城的技术账本
+# DailyLife-C
 
 个人博客，Astro 构建，GitHub Pages 托管：https://18586267001-collab.github.io
 
