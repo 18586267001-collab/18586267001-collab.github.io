@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 
 <Base title="写文章">
   <h1>写新文章</h1>
-  <p class="post-meta">Markdown 编辑器：左边写，右边实时预览。写完点「发布到 GitHub」，在打开的页面确认提交即可，草稿会自动保存在浏览器里。</p>
+  <p class="post-meta">Markdown 编辑器：左边写，右边实时预览。写完点「发布到 GitHub」，在打开的页面确认提交即可。</p>
 
   <div class="card editor-card">
     <div class="form-grid">
@@ -254,17 +254,10 @@ import Base from '../layouts/Base.astro';
         .toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-+|-+$/g, '') || 'post';
     }
 
-    function saveDraft() {
-      const data = {};
-      for (const id of fields) data[id] = $(id).value;
-      localStorage.setItem(KEY, JSON.stringify(data));
-    }
+    function saveDraft() {}
 
     function loadDraft() {
-      try {
-        const data = JSON.parse(localStorage.getItem(KEY) || '{}');
-        for (const id of fields) if (data[id]) $(id).value = data[id];
-      } catch (e) {}
+      localStorage.removeItem(KEY);
       if (!$('f-date').value) $('f-date').value = new Date().toISOString().slice(0, 10);
     }
 
@@ -303,6 +296,9 @@ import Base from '../layouts/Base.astro';
         + '?filename=' + encodeURIComponent(currentSlug() + '.md')
         + '&value=' + encodeURIComponent(buildFile());
       window.open(url, '_blank');
+      for (const id of fields) $(id).value = '';
+      localStorage.removeItem(KEY);
+      refresh();
       $('hint').textContent = '已打开 GitHub 新建文件页，内容都填好了，点 Commit changes 提交，一两分钟后文章上线。正在返回主页…';
       setTimeout(() => { window.location.href = '/'; }, 1500);
     });
@@ -325,7 +321,6 @@ import Base from '../layouts/Base.astro';
       if (!confirm('清空当前草稿？')) return;
       for (const id of fields) $(id).value = '';
       $('f-date').value = new Date().toISOString().slice(0, 10);
-      localStorage.removeItem(KEY);
       refresh();
     });
 
