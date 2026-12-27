@@ -1,4 +1,5 @@
 ---
+import { posts } from '../lib/posts';
 interface Props {
   title: string;
   description?: string;
@@ -10,6 +11,7 @@ const nav = [
   { href: '/', label: '首页' },
   { href: '/archive/', label: '归档' },
   { href: '/tags/', label: '标签' },
+  { href: '/photos/', label: '相册' },
   { href: '/links/', label: '友链' },
   { href: '/about/', label: '关于' },
 ];
@@ -51,7 +53,13 @@ const nav = [
     <a class="fab" href="/write/" aria-label="写新文章" title="写新文章">+</a>
     <footer>
       <p>© {year} 城 · 用 Astro 构建，托管于 GitHub Pages · <a href="/rss.xml">RSS 订阅</a></p>
+      <p class="site-stats">共 {posts.length} 篇文章 · 本站已运行 <span class="run-days">…</span> 天</p>
     </footer>
+    <script>
+      const start = new Date('2026-12-26T00:00:00+08:00').getTime();
+      const days = Math.max(1, Math.floor((Date.now() - start) / 86400000) + 1);
+      document.querySelectorAll('.run-days').forEach((el) => (el.textContent = String(days)));
+    </script>
     <style is:global>
       :root {
         --bg: #f7f8fa;
@@ -240,6 +248,39 @@ const nav = [
         transition: transform 0.15s ease;
       }
       .fab:hover { transform: scale(1.08) rotate(90deg); color: #fff; }
+      .site-stats { margin-top: 4px; }
+      .run-days { color: var(--accent); font-weight: 650; }
+      html { scroll-behavior: smooth; }
+      .toc {
+        background: var(--accent-soft);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 20px;
+        margin: 18px 0 6px;
+      }
+      .toc-title { font-weight: 650; margin-bottom: 6px; }
+      .toc ul { margin: 0; padding-left: 18px; }
+      .toc li { margin: 3px 0; }
+      .toc .toc-h3 { margin-left: 16px; font-size: 0.92em; }
+      .toc a { color: var(--fg); text-decoration: none; }
+      .toc a:hover { color: var(--accent); }
+      .code-wrap { position: relative; }
+      .copy-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        padding: 3px 10px;
+        font-size: 0.78rem;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+      .code-wrap:hover .copy-btn { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
 
     </style>
   </body>
