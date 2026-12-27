@@ -1,22 +1,70 @@
 ---
 import Base from '../layouts/Base.astro';
+import fs from 'node:fs';
+import path from 'node:path';
 
-// 相册数据：加照片时把图片传到仓库的 public/photos/ 文件夹，
-// 然后在下面数组里加一行 { src: '/photos/文件名.jpg', caption: '说明', date: '2026-12-27' }
-const photos = [
-  {
-    src: '/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-10%20161910.png',
-    caption: '三笠 · 本站的背景图',
-    date: '2026-12-26',
-  },
-];
+// 相册自动读取 public/photos/ 文件夹里的图片，上传新照片后重新构建即自动出现。
+// 文件名建议写成「2026-12-27-说明文字.jpg」，会自动解析出日期和说明。
+const photosDir = path.join(process.cwd(), 'public', 'photos');
+let files: string[] = [];
+try {
+  files = fs.readdirSync(photosDir).filter((f) => /\.(jpe?g|png|gif|webp|avif)$/i.test(f));
+} catch {}
+const photos = files
+  .map((f) => {
+    const name = f.replace(/\.[^.]+$/, '');
+    const m = name.match(/^(\d{4}-\d{2}-\d{2})[-_ ]?(.*)$/);
+    return {
+      src: '/photos/' + encodeURIComponent(f),
+      caption: m && m[2] ? m[2] : name,
+      date: m ? m[1] : '',
+    };
+  })
+  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+// 建站背景图作为相册第一张
+photos.unshift({
+  src: '/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-09-10%20161910.png',
+  caption: '三笠 · 本站的背景图',
+  date: '2026-12-26',
+});
+
+const uploadUrl =
+  'https://github.com/18586267001-collab/18586267001-collab.github.io/upload/main/public/photos';
 ---
 
 <Base title="相册" description="DailyLife-C 相册：生活手记与随机照片">
   <section class="card album-head">
     <h1>相册</h1>
-    <p>生活手记，随机翻一张看看。</p>
-    <button id="random-btn" type="button">🎲 随机一张</button>
+    <p>生活手记，随机翻一张看看。共 {photos.length} 张。</p>
+    <div class="album-actions">
+      <button id="random-btn" type="button">🎲 随机一张</button>
+      <button id="add-btn" type="button">＋ 添加照片</button>
+    </div>
+    <div id="add-panel" hidden>
+      <p class="add-tip">
+        选一张照片，写好说明，我会帮你把文件改好名下载下来；然后点「去 GitHub
+        上传」，把下载好的文件拖进页面、点提交，等一两分钟刷新相册就有了。
+      </p>
+      <label class="add-label">
+        选择照片
+        <input id="photo-file" type="file" accept="image/*" />
+      </label>
+      <img id="photo-preview" alt="" hidden />
+      <label class="add-label">
+        说明文字
+        <input id="photo-caption" type="text" placeholder="比如：托县的晚霞" />
+      </label>
+      <label class="add-label">
+        日期
+        <input id="photo-date" type="date" />
+      </label>
+      <p class="add-tip" id="filename-tip" hidden></p>
+      <div class="album-actions">
+        <button id="download-btn" type="button" disabled>下载改好名的照片</button>
+        <a id="upload-link" href={uploadUrl} target="_blank" rel="noopener">去 GitHub 上传 →</a>
+      </div>
+    </div>
   </section>
 
   <div class="photo-grid">
@@ -42,17 +90,47 @@ const photos = [
     .album-head { margin-bottom: 22px; }
     .album-head h1 { margin: 0 0 6px; font-size: 1.6rem; }
     .album-head p { margin: 0 0 14px; color: var(--muted); }
-    #random-btn {
+    .album-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    #random-btn, #add-btn, #download-btn {
       padding: 8px 18px;
       font-size: 0.95rem;
-      color: #fff;
-      background: linear-gradient(135deg, #7a1218, #d92d20);
-      border: none;
       border-radius: 999px;
       cursor: pointer;
       transition: transform 0.15s ease;
     }
-    #random-btn:hover { transform: scale(1.05); }
+    #random-btn {
+      color: #fff;
+      background: linear-gradient(135deg, #7a1218, #d92d20);
+      border: none;
+    }
+    #add-btn, #download-btn {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+    }
+    #download-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    #random-btn:hover, #add-btn:hover { transform: scale(1.05); }
+    #add-panel {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+    .add-tip { font-size: 0.9rem; }
+    .add-label { display: block; margin: 12px 0; font-size: 0.92rem; color: var(--muted); }
+    .add-label input {
+      display: block;
+      margin-top: 6px;
+      width: 100%;
+      max-width: 420px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      color: var(--fg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    #photo-preview { max-width: 260px; border-radius: 10px; margin: 6px 0; }
+    #upload-link { font-weight: 600; }
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -111,11 +189,60 @@ const photos = [
     });
     document.getElementById('random-btn').addEventListener('click', () => {
       const p = photos[Math.floor(Math.random() * photos.length)];
-      openPhoto(p.src, p.caption + ' · ' + p.date);
+      openPhoto(p.src, p.caption + (p.date ? ' · ' + p.date : ''));
     });
     lightbox.addEventListener('click', () => (lightbox.hidden = true));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') lightbox.hidden = true;
+    });
+
+    // 添加照片
+    const panel = document.getElementById('add-panel');
+    const fileInput = document.getElementById('photo-file');
+    const captionInput = document.getElementById('photo-caption');
+    const dateInput = document.getElementById('photo-date');
+    const preview = document.getElementById('photo-preview');
+    const downloadBtn = document.getElementById('download-btn');
+    const filenameTip = document.getElementById('filename-tip');
+    dateInput.value = new Date().toLocaleDateString('sv-SE');
+    document.getElementById('add-btn').addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+    });
+    function suggestedName() {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return '';
+      const ext = (file.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+      const caption = captionInput.value.trim().replace(/[\\/:*?"<>|]/g, '') || '照片';
+      return (dateInput.value || '2026-12-27') + '-' + caption + ext;
+    }
+    function refresh() {
+      const file = fileInput.files && fileInput.files[0];
+      downloadBtn.disabled = !file;
+      if (file) {
+        filenameTip.hidden = false;
+        filenameTip.textContent = '将保存为：' + suggestedName();
+      } else {
+        filenameTip.hidden = true;
+      }
+    }
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+      }
+      refresh();
+    });
+    captionInput.addEventListener('input', refresh);
+    dateInput.addEventListener('change', refresh);
+    downloadBtn.addEventListener('click', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = suggestedName();
+      a.click();
+      URL.revokeObjectURL(a.href);
     });
   </script>
 </Base>
